@@ -1,0 +1,6 @@
+export {
+  DEFAULT_APPS,
+  DEFAULT_CHAT_DATA,
+  DEFAULT_NOTIFICATIONS,
+  DEFAULT_USER,
+} from './header.mock';

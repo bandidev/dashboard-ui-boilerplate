@@ -1,0 +1,33 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Build & Dependencies
+node_modules
+dist
+dist-ssr
+
+# Environment
+.env
+.env.*.local
+*.local
+!.env.example
+
+# Reference archive (exclude from boilerplate git repos)
+metronic-950/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
