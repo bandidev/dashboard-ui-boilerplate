@@ -76,8 +76,8 @@ import {
 } from '../../schemas/simpeg.schema';
 
 /**
- * Authentic Metronic DataGrid table modeled verbatim after
- * `store-inventory/pages/tables/product-list.jsx` & `blueprint/tables/documents-table.jsx`.
+ * Authentic Metronic DataGrid table modeled after `store-inventory/pages/tables/product-list.jsx`,
+ * `customer-list.jsx`, and `metronic-950/team-info/members.tsx`.
  */
 export function EmployeesTable({
   rows = [],
@@ -160,7 +160,7 @@ export function EmployeesTable({
             .toUpperCase();
           return (
             <div className="flex items-center gap-2.5 min-w-0">
-              <Avatar className="size-8.5 shrink-0">
+              <Avatar className="size-9 shrink-0">
                 <AvatarImage
                   src={toAbsoluteUrl(emp.avatar_url)}
                   alt={emp.display_name}
@@ -175,7 +175,7 @@ export function EmployeesTable({
                     <button
                       type="button"
                       onClick={() => onViewDetail?.(emp.id)}
-                      className="text-sm font-medium text-foreground hover:text-primary leading-3.5 text-left truncate"
+                      className="text-sm font-medium text-mono hover:text-primary leading-snug text-left truncate"
                     >
                       {emp.display_name}
                     </button>
@@ -184,7 +184,7 @@ export function EmployeesTable({
                     <p>{emp.display_name}</p>
                   </TooltipContent>
                 </Tooltip>
-                <span className="text-xs text-muted-foreground tabular-nums truncate">
+                <span className="text-xs font-normal text-secondary-foreground/80 tabular-nums leading-tight truncate">
                   {formatNip(emp.identifier)}
                 </span>
               </div>
@@ -192,7 +192,7 @@ export function EmployeesTable({
           );
         },
         enableSorting: true,
-        size: 225,
+        size: 240,
       },
       {
         id: 'category',
@@ -204,32 +204,51 @@ export function EmployeesTable({
           const emp = row.original;
           const cat = CATEGORY_META[emp.category];
           let sub = '';
+          let tooltipDesc = cat?.label || emp.category;
           if (emp.category === 'pns') {
-            sub = emp.pns_status === 'cpns' ? 'CPNS' : 'ASN Tetap';
+            if (emp.pns_status === 'cpns') {
+              sub = 'CPNS';
+              tooltipDesc = 'Calon Pegawai Negeri Sipil (CPNS)';
+            } else {
+              tooltipDesc = 'Pegawai Negeri Sipil (ASN Tetap)';
+            }
           } else if (emp.category === 'pppk_paruh_waktu') {
             sub = emp.work_hours_per_week
-              ? `${emp.work_hours_per_week} jam/minggu`
+              ? `${emp.work_hours_per_week} jam/mgg`
               : 'Paruh Waktu';
+            tooltipDesc = `PPPK Paruh Waktu (${sub})`;
           } else if (emp.category === 'blud') {
-            sub =
-              emp.blud_employment_type === 'tetap_blud'
-                ? 'Tetap BLUD'
-                : 'Kontrak PKWT';
+            if (emp.blud_employment_type === 'kontrak_pkwt') {
+              sub = 'PKWT';
+              tooltipDesc = 'Pegawai BLUD Kontrak (PKWT)';
+            } else {
+              tooltipDesc = 'Pegawai Tetap Non-ASN BLUD';
+            }
           } else {
-            sub = 'Penuh Waktu';
+            tooltipDesc = 'PPPK Penuh Waktu';
           }
+
           return (
             <div className="flex flex-col gap-1 items-start">
-              <Badge
-                variant={cat?.variant || 'secondary'}
-                appearance="light"
-                className="whitespace-nowrap"
-              >
-                {cat?.shortLabel || emp.category}
-              </Badge>
-              <span className="text-xs text-muted-foreground whitespace-nowrap">
-                {sub}
-              </span>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Badge
+                    variant={cat?.variant || 'secondary'}
+                    appearance="light"
+                    className="whitespace-nowrap"
+                  >
+                    {cat?.shortLabel || emp.category}
+                  </Badge>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{tooltipDesc}</p>
+                </TooltipContent>
+              </Tooltip>
+              {sub && (
+                <span className="text-xs font-normal text-muted-foreground leading-tight whitespace-nowrap">
+                  {sub}
+                </span>
+              )}
             </div>
           );
         },
@@ -244,21 +263,30 @@ export function EmployeesTable({
         ),
         cell: ({ row }) => {
           const emp = row.original;
+          const subtitle = emp.rank
+            ? emp.rank.label
+            : emp.work_unit_detail || 'Non-Golongan';
           return (
             <div className="flex flex-col gap-0.5 min-w-0">
-              <span className="text-sm font-medium text-foreground leading-tight truncate max-w-[175px]">
-                {emp.position_title}
-              </span>
-              <span className="text-xs text-muted-foreground truncate max-w-[175px]">
-                {emp.rank
-                  ? emp.rank.label
-                  : emp.work_unit_detail || 'Non-Golongan'}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="text-sm font-normal text-foreground leading-snug truncate max-w-[186px]">
+                    {emp.position_title}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="font-medium">{emp.position_title}</p>
+                  <p className="text-xs opacity-80">{subtitle}</p>
+                </TooltipContent>
+              </Tooltip>
+              <span className="text-xs font-normal text-muted-foreground leading-tight truncate max-w-[186px]">
+                {subtitle}
               </span>
             </div>
           );
         },
         enableSorting: true,
-        size: 185,
+        size: 200,
       },
       {
         id: 'org_unit',
@@ -266,20 +294,27 @@ export function EmployeesTable({
         header: ({ column }) => (
           <DataGridColumnHeader title="Unit Kerja" column={column} />
         ),
-        cell: ({ row }) => (
-          <div className="flex flex-col min-w-0">
-            <span className="text-sm font-medium text-foreground leading-tight">
-              {row.original.org_unit?.short_name ||
-                row.original.org_unit?.code ||
-                '-'}
-            </span>
-            <span className="text-xs text-muted-foreground truncate max-w-[100px]">
-              {row.original.org_unit?.name || ''}
-            </span>
-          </div>
-        ),
+        cell: ({ row }) => {
+          const shortLabel =
+            row.original.org_unit?.short_name ||
+            row.original.org_unit?.code ||
+            '-';
+          const fullName = row.original.org_unit?.name || shortLabel;
+          return (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="text-sm font-normal text-foreground leading-none whitespace-nowrap">
+                  {shortLabel}
+                </span>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{fullName}</p>
+              </TooltipContent>
+            </Tooltip>
+          );
+        },
         enableSorting: false,
-        size: 112,
+        size: 98,
       },
       {
         id: 'contract_end_date',
@@ -292,15 +327,23 @@ export function EmployeesTable({
           if (emp.category === 'pns') {
             return (
               <div className="flex flex-col gap-0.5">
-                <span className="text-sm text-secondary-foreground tabular-nums whitespace-nowrap">
+                <span className="text-sm font-normal text-secondary-foreground tabular-nums leading-snug whitespace-nowrap">
                   {emp.retirement_date
                     ? formatDate(emp.retirement_date)
                     : '-'}
                 </span>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-xs font-normal text-muted-foreground leading-tight whitespace-nowrap">
                   BUP {emp.bup_age || 58} thn
                 </span>
               </div>
+            );
+          }
+
+          if (!emp.contract_end_date) {
+            return (
+              <span className="text-sm font-normal text-secondary-foreground leading-none whitespace-nowrap">
+                Tetap BLUD
+              </span>
             );
           }
 
@@ -310,47 +353,56 @@ export function EmployeesTable({
               ? 'text-destructive font-medium'
               : cs?.urgency === 'warning'
                 ? 'text-yellow-600 dark:text-yellow-400 font-medium'
-                : 'text-muted-foreground';
+                : 'text-muted-foreground font-normal';
 
           return (
             <div className="flex flex-col gap-0.5">
-              <span className="text-sm text-secondary-foreground tabular-nums whitespace-nowrap">
-                {emp.contract_end_date
-                  ? formatDate(emp.contract_end_date)
-                  : 'Tetap BLUD'}
+              <span className="text-sm font-normal text-secondary-foreground tabular-nums leading-snug whitespace-nowrap">
+                {formatDate(emp.contract_end_date)}
               </span>
-              <span className={cn('text-xs whitespace-nowrap', urgencyTone)}>
-                {cs?.label || '-'}
-              </span>
+              {cs?.label && (
+                <span
+                  className={cn(
+                    'text-xs leading-tight whitespace-nowrap',
+                    urgencyTone,
+                  )}
+                >
+                  {cs.label}
+                </span>
+              )}
             </div>
           );
         },
         enableSorting: true,
-        size: 120,
+        size: 114,
       },
       {
         id: 'base_salary',
         accessorKey: 'base_salary',
         header: ({ column }) => (
-          <DataGridColumnHeader title="Remunerasi / Bln" column={column} />
+          <DataGridColumnHeader title="Remunerasi" column={column} />
         ),
         cell: ({ row }) => {
           const emp = row.original;
+          const fundingLabel =
+            emp.funding_source === 'pendapatan_blud'
+              ? 'Pendapatan BLUD'
+              : 'APBD';
           return (
-            <div className="flex flex-col gap-0.5">
-              <span className="text-sm font-medium text-foreground tabular-nums whitespace-nowrap">
-                {formatCurrency(emp.total_remuneration)}
-              </span>
-              <span className="text-xs text-muted-foreground whitespace-nowrap">
-                {emp.funding_source === 'pendapatan_blud'
-                  ? 'Pendapatan BLUD'
-                  : 'APBD'}
-              </span>
-            </div>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="text-sm font-normal text-foreground tabular-nums leading-none whitespace-nowrap">
+                  {formatCurrency(emp.total_remuneration)}
+                </span>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Total Remunerasi / Bln ({fundingLabel})</p>
+              </TooltipContent>
+            </Tooltip>
           );
         },
         enableSorting: true,
-        size: 128,
+        size: 120,
       },
       {
         id: 'employment_status',
@@ -371,7 +423,7 @@ export function EmployeesTable({
           );
         },
         enableSorting: true,
-        size: 92,
+        size: 90,
       },
       {
         id: 'actions',
@@ -383,7 +435,7 @@ export function EmployeesTable({
           return (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" mode="icon" size="sm">
+                <Button className="size-7" variant="ghost" mode="icon">
                   <EllipsisVertical />
                 </Button>
               </DropdownMenuTrigger>

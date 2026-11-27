@@ -67,9 +67,10 @@ Aturan emas: **JANGAN pernah mencampur ukuran font secara acak (`text-2xs`, `tex
 | **Form Input / Select / Button `md`** | Bawaan `h-8.5 px-3 text-[0.8125rem] leading-(--text-sm--line-height)` | `34px / 13px` | `input.jsx`, `select.jsx`, `button.jsx` |
 | **Form Helper / Validation Error** | `text-xs text-muted-foreground` / `text-xs font-normal text-destructive` | `12px / 400` | `form-field.jsx` |
 | **DataGrid Header Cell** | Bawaan `h-10 text-[0.8125rem] font-normal text-secondary-foreground/80` | `40px / 13px / 400` | `data-grid-column-header.jsx` |
-| **DataGrid Primary Cell Title** | `text-sm font-medium text-foreground hover:text-primary leading-3.5` | `14px / 500` | `tables/product-list.jsx` |
-| **DataGrid Primary Cell Subtitle** | `text-xs font-normal text-muted-foreground` (+ nilai `text-xs font-medium text-secondary-foreground`) | `12px / 400 & 500` | `tables/product-list.jsx` |
-| **DataGrid Standard Column Value** | `text-sm font-normal text-foreground` atau `text-sm font-normal text-secondary-foreground` | `14px / 400` | `tables/customer-list.jsx`, `data-grid-table.jsx` |
+| **DataGrid Primary Cell Title** | `text-sm font-medium text-mono hover:text-primary leading-snug` (satu-satunya kolom `font-medium` sebagai *visual anchor* baris) | `14px / 500` | `team-info/members.tsx`, `tables/product-list.jsx` |
+| **DataGrid Primary Cell Subtitle** | `text-xs font-normal text-secondary-foreground/80` (atau `text-muted-foreground`) | `12px / 400` | `team-info/members.tsx`, `tables/customer-list.jsx` |
+| **DataGrid Standard Column Value** | `text-sm font-normal text-foreground` atau `text-sm font-normal text-secondary-foreground` (hindari `font-medium` berlebih di kolom non-primer) | `14px / 400` | `team-info/members.tsx`, `tables/customer-list.jsx` |
+| **DataGrid Status Badge** | `<Badge variant={...} appearance="light">` (`size="md"` default, `h-6 rounded-md`) | `24px / 12px / 500` | `tables/customer-list.jsx`, `employees-table.jsx` |
 | **CardRole Title / Subtitle / Desc / Footer** | `text-base font-medium text-mono` / `text-sm text-secondary-foreground` / `text-sm text-secondary-foreground` / `text-sm text-foreground` | `16px 500` / `14px 400` | `metronic-950/partials/cards/card-role.tsx` |
 | **Sidebar Summary Key-Value Row** | `text-2sm text-secondary-foreground` (label) + `text-2sm font-medium text-foreground` (value) | `13px / 400 & 500` | `order-details-sheet.jsx`, `document-form-sheet.jsx` |
 
